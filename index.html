@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXVP - Extended Video Player</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="app-container">
+
+
+
+    <!-- App Settings Modal -->
+    <div id="settings-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>App Settings</h3>
+          <button id="close-settings" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="settings-tabs">
+            <button class="tab-btn active" data-tab="remote">Remote</button>
+            <button class="tab-btn" data-tab="output">Output</button>
+            <button class="tab-btn" data-tab="shortcuts">Shortcuts</button>
+            <button class="tab-btn" data-tab="about">About</button>
+          </div>
+          <div class="tab-content active" id="tab-remote">
+            <div class="settings-group">
+              <label>Host IP Address</label>
+              <div class="input-with-hint">
+                <input type="text" id="setting-remote-ip" value="127.0.0.1" readonly />
+              </div>
+            </div>
+            <div class="settings-group">
+              <label>Remote Control Port</label>
+              <div class="input-with-hint">
+                <input type="number" id="setting-remote-port" value="12345" />
+                <span>(Default: 12345)</span>
+              </div>
+            </div>
+            <div class="settings-group">
+              <label>Connection Status</label>
+              <div class="status-indicator">
+                <span class="dot online"></span>
+                <span>Server Listening</span>
+              </div>
+            </div>
+          </div>
+          <div class="tab-content" id="tab-shortcuts">
+            <div class="settings-group">
+              <label>Key Commands (Local)</label>
+              <div class="shortcut-item">
+                <span class="shortcut-label">Play / Pause</span>
+                <button class="shortcut-key-btn" data-command="play-pause">Space</button>
+              </div>
+              <div class="shortcut-item">
+                <span class="shortcut-label">Next</span>
+                <button class="shortcut-key-btn" data-command="next">Control+ArrowRight</button>
+              </div>
+              <div class="shortcut-item">
+                <span class="shortcut-label">Previous</span>
+                <button class="shortcut-key-btn" data-command="prev">Control+ArrowLeft</button>
+              </div>
+              <div class="shortcut-item">
+                <span class="shortcut-label">Stop</span>
+                <button class="shortcut-key-btn" data-command="stop">Control+KeyS</button>
+              </div>
+            </div>
+          </div>
+          <div class="tab-content" id="tab-output">
+            <div class="settings-group">
+              <label>NDI Output</label>
+              <div class="toggle-row">
+                <span>Enable NDI Source</span>
+                <input type="checkbox" id="setting-ndi-enabled" />
+              </div>
+            </div>
+            <div class="settings-group">
+              <label>NDI Source Name</label>
+              <input type="text" id="setting-ndi-name" value="EXVP Output" />
+            </div>
+            <div class="settings-group">
+              <label>Streaming Status</label>
+              <div class="status-indicator">
+                <span class="dot offline" id="ndi-status-dot"></span>
+                <span id="ndi-status-text">Inactive</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-content" id="tab-about">
+            <div class="about-container">
+              <img src="/src/logo.png" class="about-logo" alt="EXVP Logo" />
+              <h2 class="about-name">EXVP</h2>
+              <p class="about-full-name">Extended Video Player</p>
+              <p class="about-version">Version 1.0.0</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="save-app-settings" class="primary-btn">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Layout Grid -->
+    <div class="main-content">
+
+      <!-- Left Pane: Playlist -->
+      <aside class="playlist-pane">
+        <div class="playlist-header">
+          <h2>Playlist</h2>
+          <div id="delete-zone" class="delete-zone hidden">🗑️ DROP TO REMOVE</div>
+          <div class="playlist-actions">
+            <button id="save-playlist" title="Save Playlist">💾</button>
+            <button id="load-playlist-btn" title="Load Playlist">📂</button>
+            <input type="file" id="playlist-file-input" style="display: none;" accept=".json" />
+            <button id="clear-playlist" title="Clear Playlist">↺</button>
+          </div>
+        </div>
+        <div id="playlist-container" class="playlist-container">
+          <div class="drop-zone-hint">
+            Drop Media Here
+            <span>Video, Audio, Image, or Folders</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="resizer" id="sidebar-resizer"></div>
+
+      <!-- Right Pane: Player and Controls -->
+      <main class="player-pane">
+        <header class="player-header">
+          <div class="display-cast">
+            <label for="display-select">Extended Output:</label>
+            <select id="display-select">
+              <option value="">Off</option>
+            </select>
+          </div>
+          <button id="app-settings-btn" class="icon-btn" title="App Settings">⚙️</button>
+        </header>
+
+        <!-- Top Right: Preview Player -->
+        <div class="preview-container">
+          <div class="media-wrapper">
+            <video id="preview-video" class="hidden"></video>
+            <img id="preview-image-1" class="hidden"
+              style="position: absolute; top:0; left:0; width:100%; height:100%; object-fit: contain; transition: opacity 1s; opacity: 1;" />
+            <img id="preview-image-2" class="hidden"
+              style="position: absolute; top:0; left:0; width:100%; height:100%; object-fit: contain; transition: opacity 1s; opacity: 0;" />
+            <audio id="preview-audio" class="hidden"></audio>
+            <div id="no-media-msg">No Media Selected</div>
+          </div>
+        </div>
+
+        <!-- Bottom Right: Timeline & Controls -->
+        <div class="controls-container">
+          <div class="now-playing" id="now-playing-title">N/A</div>
+
+          <div class="timeline-container">
+            <div class="timeline-info">
+              <span id="time-current" class="time-display">00:00</span>
+              <span id="time-remaining" class="time-display">00:00</span>
+            </div>
+            <div class="timeline-row">
+              <button id="btn-play-pause" class="control-btn play-btn">▶</button>
+              <div class="seek-bar-wrapper">
+                <div id="seek-bar-ticks" class="seek-bar-ticks"></div>
+                <input type="range" id="seek-bar" class="seek-bar" min="0" max="100" value="0" step="0.1">
+              </div>
+              <span id="time-total" class="time-display" style="display: none;">00:00</span>
+            </div>
+          </div>
+
+          <div class="secondary-controls">
+            <div class="playback-options hidden">
+              <!-- Removed global fit and gain per user request -->
+            </div>
+            <div class="volume-control">
+              <span class="volume-icon">🔊</span>
+              <input type="range" id="volume-bar" min="0" max="1" value="1" step="0.01">
+              <span id="volume-text">0 dB</span>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
